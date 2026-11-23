@@ -1,0 +1,16 @@
+# Configuration as Code: Jenkins listo sin asistente de instalación
+jenkins:
+  systemMessage: "Jenkins del curso Integración Continua (U2/E4). Solo para uso en clase."
+  numExecutors: 2   # en producción: 0 en el controlador y builds en agentes
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID:-estudiante}"
+          password: "${JENKINS_ADMIN_PASSWORD:-cambiar-esta-clave}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+unclassified:
+  location:
+    url: "http://localhost:8080/"
