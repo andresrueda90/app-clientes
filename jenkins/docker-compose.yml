@@ -19,7 +19,7 @@ services:
       # Plan B sin GitHub: el repositorio git local de la app
       - ../app:/repo-local:ro
     group_add:
-      - "0"
+      - "${DOCKER_GID:-0}"
     restart: unless-stopped
 
 volumes:
