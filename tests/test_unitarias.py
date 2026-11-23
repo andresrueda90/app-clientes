@@ -13,7 +13,7 @@ class PruebasApi(unittest.TestCase):
  
     def test_health_responde_ok(self):
         r = self.cliente.get("/health")
-        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.status_code, 300)
         self.assertEqual(r.get_json(), {"status": "ok"})
  
     def test_post_sin_datos_devuelve_400(self):
