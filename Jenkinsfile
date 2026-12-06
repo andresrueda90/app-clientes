@@ -53,6 +53,9 @@ pipeline {
                     steps {
                         sh 'docker compose exec -T app python - < tests/test_unitarias.py'
                     }
+                },
+                stage('Pruebas de integración') {
+                    steps { sh 'docker compose exec -T app python - < tests/test_integracion.py' }
                 }
             }
         }
