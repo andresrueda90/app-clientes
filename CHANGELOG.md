@@ -2,8 +2,6 @@
 
 Todos los cambios importantes de **app-clientes** se documentan en este archivo.
 
-El formato sigue las recomendaciones de [Keep a Changelog](https://keepachangelog.com/es/1.1.0/)
-y el proyecto utiliza [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
