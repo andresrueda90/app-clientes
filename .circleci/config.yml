@@ -1,0 +1,94 @@
+# .circleci/config.yml - Entrega 3 (Escenario 7) - Grupo 3
+# Mismo flujo que Jenkins y GitHub Actions: construir, levantar, probar y limpiar.
+# Si el build pasa en main o en un tag vX.Y.Z, publica la imagen de la app en Docker Hub.
+#
+# Variables que se crean en CircleCI > Project Settings > Environment Variables:
+#   POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD   (las mismas de Jenkins y GitHub Actions)
+#   DOCKERHUB_USERNAME, DOCKERHUB_TOKEN             (token de Docker Hub, no la contraseña)
+
+version: 2.1
+
+jobs:
+  build-and-test:
+    # machine = máquina virtual con Docker y Compose ya instalados,
+    # así localhost:5000 funciona igual que en GitHub Actions
+    machine:
+      image: ubuntu-2204:current
+    environment:
+      APP_PORT: "5000"
+    steps:
+      - checkout
+      - run:
+          name: Version de Docker Compose
+          command: docker compose version
+      - run:
+          name: Construir imagenes
+          command: docker compose build
+      - run:
+          name: Levantar servicios
+          command: |
+            docker compose up -d --wait
+            docker compose ps
+      - run:
+          name: Esperar a que la app responda
+          command: |
+            for i in $(seq 1 30); do
+              curl -sf http://localhost:5000/health && exit 0
+              sleep 2
+            done
+            echo "La app no respondio en /health" && exit 1
+      - run:
+          name: Pruebas unitarias (dentro del contenedor)
+          command: docker compose exec -T app python - < tests/test_unitarias.py
+      - run:
+          name: Pruebas de integracion (app + PostgreSQL)
+          command: docker compose exec -T app python - < tests/test_integracion.py
+      - run:
+          name: Prueba de humo desde fuera (POST y GET)
+          command: |
+            curl -sf -X POST http://localhost:5000/clientes \
+              -H "Content-Type: application/json" \
+              -d '{"identificacion":"1033650777","nombre":"Laura","apellidos":"Gomez"}'
+            curl -sf http://localhost:5000/clientes | grep "Laura"
+      - run:
+          name: Mostrar logs si algo falla
+          command: docker compose logs --no-color
+          when: on_fail
+      - run:
+          name: Apagar y limpiar
+          command: docker compose down -v --remove-orphans
+          when: always
+
+  publish:
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - checkout
+      - run:
+          name: Login en Docker Hub
+          command: echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+      - run:
+          name: Construir y publicar la imagen de la app
+          command: |
+            IMAGE="$DOCKERHUB_USERNAME/app-clientes"
+            # En un tag usa la version (v1.3.0); en main usa el commit corto
+            TAG="${CIRCLE_TAG:-sha-${CIRCLE_SHA1:0:7}}"
+            docker build -t "$IMAGE:$TAG" -t "$IMAGE:latest" ./app
+            docker push "$IMAGE:$TAG"
+            docker push "$IMAGE:latest"
+
+workflows:
+  ci:
+    jobs:
+      - build-and-test:
+          filters:
+            tags:
+              only: /^v.*/
+      - publish:
+          requires:
+            - build-and-test
+          filters:
+            branches:
+              only: main
+            tags:
+              only: /^v.*/
