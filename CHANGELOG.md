@@ -2,50 +2,57 @@
 
 Todos los cambios importantes de **app-clientes** se documentan en este archivo.
 
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-08 (Entrega 3)
+
 ### Added
-- Creación de la aplicación de gestión de clientes utilizando Flask.
-- Configuración inicial de PostgreSQL y archivos de inicialización de la base de datos.
-- Incorporación de Docker Compose para levantar los contenedores de la aplicación y la base de datos.
-- Incorporación de `.gitignore` y `.dockerignore` para excluir archivos del control de versiones y del contexto de construcción de Docker.
-- Creación de `.env.example` como plantilla de las variables de entorno necesarias.
-- Documentación inicial del proyecto en `README.md`.
-- Configuración inicial del proceso de integración continua.
-- Incorporación de `Jenkinsfile` y configuración de Jenkins para automatizar el proceso de construcción y pruebas.
-- Incorporación de pruebas de integración para validar el funcionamiento conjunto de los componentes de la aplicación.
+- Segundo servicio de CI en la nube: CircleCI con `.circleci/config.yml` (construcción, pruebas unitarias, pruebas de integración y limpieza en cada push). Corre sobre el fork `Demmon5/app-clientes`.
+- Publicación de la imagen de la app en Docker Hub desde CircleCI cuando el build pasa en `main` o en un tag `vX.Y.Z`.
+- Versiones etiquetadas con versionado semántico (`v1.0.0` a `v1.3.0`).
 
 ### Changed
-- Ajustes en la configuración del proceso de integración continua.
-- Actualización de `docker-compose.yml` para adaptar la configuración de los servicios.
-- Mejoras en la configuración del pipeline de Jenkins a partir de las ejecuciones realizadas.
+- `CHANGELOG.md` reorganizado por versiones en lugar de una sola sección `[Unreleased]`.
+
+## [1.2.0] - 2026-12-06
+
+### Added
+- Pruebas de integración en `tests/test_integracion.py` (la API contra PostgreSQL real) (`af4ad0c`).
+- Etapa "Pruebas de integración" en el `Jenkinsfile`.
+- Trabajo con rama `feat/add-test-integration` y pull requests #1 y #2, que también disparan GitHub Actions.
 
 ### Fixed
-- Corrección de las pruebas de integración para conseguir una ejecución satisfactoria.
-- Ajustes en la configuración de Jenkins después de identificar ejecuciones fallidas.
+- Corrección de las pruebas de integración para que pasen en el pipeline (`94e2a36`).
 
----
+## [1.1.0] - 2026-11-22 (Entrega 2)
 
-## Historial de desarrollo
+### Added
+- `Jenkinsfile` declarativo con etapas Checkout, Build y Test, y bloque `post` que limpia el entorno (`bea14b5`, `87e6719`, `b054390`).
+- Carpeta `jenkins/` con Dockerfile, `plugins.txt` y `docker-compose.yml` para levantar Jenkins en un contenedor.
+- Pruebas unitarias en `tests/test_unitarias.py`.
+- Disparo automático con Poll SCM cada 2 minutos.
 
-Los cambios anteriores se consolidaron a partir del historial de Git disponible hasta el 6 de diciembre de 2026.
+### Fixed
+- Prueba de falla provocada (`DB_HOST: database`, `ddbaa35`) y su corrección (`e59ad87`).
 
-| Fecha | Commits relacionados | Etapa |
-|---|---|---|
-| 2026-11-09 | `60aeda8`, `2ec9612`, `6e093f3`, `e2694a2`, `4eb3ae0` | Aplicación Flask, configuración de entorno, base de datos, Docker Compose y README |
-| 2026-11-09 | `263fa41`, `f961004`, `9f13e05` | Incorporación y ajustes de integración continua |
-| 2026-11-09 | `3930e4c` | Actualización de Docker Compose |
-| 2026-11-22 | `bea14b5`, `87e6719`, `b054390` | Configuración de Jenkins |
-| 2026-11-22 | `ddbaa35`, `e59ad87` | Ajustes del pipeline a partir de ejecuciones fallidas y satisfactorias |
-| 2026-12-06 | `af4ad0c`, `94e2a36` | Incorporación y corrección de pruebas de integración |
+## [1.0.0] - 2026-11-09 (Entrega 1)
 
+### Added
+- Aplicación de clientes en Flask con Gunicorn (`60aeda8`).
+- Base de datos PostgreSQL con script `init.sql` (`6e093f3`).
+- `docker-compose.yml` con los servicios `db` y `app`, red `red_app`, volumen `datos_db` y healthcheck (`e2694a2`).
+- `.gitignore`, `.dockerignore` y `.env.example` (`2ec9612`).
+- `README.md` (`4eb3ae0`).
+- Primer flujo de GitHub Actions en `.github/workflows/ci.yml` (`263fa41`).
 
-## Categorías utilizadas
+### Changed
+- Ajustes del flujo de GitHub Actions: secrets de PostgreSQL (`f961004`, `9f13e05`).
+- Ajuste de `docker-compose.yml` (`3930e4c`).
 
-- `Added`: funcionalidades nuevas.
-- `Changed`: modificaciones en funcionalidades o configuraciones existentes.
-- `Deprecated`: funcionalidades que se marcarán para retirar.
-- `Removed`: funcionalidades eliminadas.
-- `Fixed`: correcciones de errores.
-- `Security`: correcciones relacionadas con seguridad.
+[Unreleased]: https://github.com/andresrueda90/app-clientes/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/andresrueda90/app-clientes/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/andresrueda90/app-clientes/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/andresrueda90/app-clientes/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/andresrueda90/app-clientes/releases/tag/v1.0.0
